@@ -34,7 +34,11 @@ async function fetchPublicProfileStats(
 
     const res = await fetch(
       `https://api.github.com/users/${encodeURIComponent(username)}`,
-      { headers, next: { revalidate: 3600 } },
+      {
+        headers,
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(8000),
+      },
     );
 
     if (!res.ok) {
@@ -110,6 +114,7 @@ export async function GET() {
         },
         body: JSON.stringify({ query, variables: { login: username } }),
         next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(8000),
       });
 
       if (res.ok) {
@@ -166,7 +171,7 @@ export async function GET() {
     const [res, profileStats] = await Promise.all([
       fetch(
         `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
-        { next: { revalidate: 3600 } },
+        { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) },
       ),
       profileStatsPromise,
     ]);

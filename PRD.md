@@ -1,4 +1,4 @@
-# Pixels & Projects — Product Requirements Document (PRD)
+# Portfolio — Product Requirements Document (PRD)
 
 **Status:** Active — v1 implemented and validated  
 **Owner:** Jenil Mistry  
@@ -9,7 +9,7 @@
 
 ## 1. Product Vision
 
-**Pixels & Projects** is a personal portfolio uniting **photography** and **software engineering** inside a single sharp, editorial web experience.
+This is a personal portfolio uniting **photography** and **software engineering** inside a single sharp, editorial web experience.
 
 ### Core Principles
 1. **Content first:** Imagery, project summaries, and navigation remain legible at all times.

@@ -1,4 +1,4 @@
-# Pixels & Projects — Design System
+# Portfolio — Design System
 
 This document reflects the live design system implemented in `src/styles/design-tokens.css`, `src/styles/tokens.css`, `src/styles/globals.css`, and `src/app/layout.tsx`.
 
@@ -6,7 +6,7 @@ This document reflects the live design system implemented in `src/styles/design-
 
 ## 1. Visual Identity & Theme System
 
-Pixels & Projects uses a sharp, editorial aesthetic built on **dual light/dark themes** toggled via `[data-theme="light" | "dark"]` on `<html>` (persisted in `localStorage`, defaulting to system preference).
+This portfolio uses a sharp, editorial aesthetic built on **dual light/dark themes** toggled via `[data-theme="light" | "dark"]` on `<html>` (persisted in `localStorage`, defaulting to system preference).
 
 - **Light theme:** Warm cream paper canvas (`#F8F5EA`) with near-black ink (`#111111`).
 - **Dark theme:** Obsidian canvas (`#111111`) with warm cream ink (`#F8F5EA`).

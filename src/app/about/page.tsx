@@ -59,7 +59,7 @@ export default function AboutPage() {
         <div className="flex flex-col gap-10 md:col-span-7">
           <div>
             <TextMaskReveal as="h2" delay={0.06} className="section-title text-ink">
-              Pixels &amp; Projects is built at the intersection of camera craft
+              This portfolio is built at the intersection of camera craft
               and software systems.
             </TextMaskReveal>
             <p className="mt-6 max-w-xl text-muted-text">

@@ -1,4 +1,4 @@
-# Pixels & Projects
+# Portfolio
 
 Personal photography and engineering portfolio built with Next.js App Router, React 19, TypeScript, Tailwind CSS v4, GSAP, and Motion.
 

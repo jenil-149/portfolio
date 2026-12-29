@@ -70,7 +70,6 @@ npm run docker:dev
 ```
 
 - Mounts the workspace into `/app` with polling enabled for WSL2/Windows bind mounts.
-- Mounts `./photography` read-only at `/app/photography`.
 
 ### Stop containers
 
@@ -78,6 +77,12 @@ npm run docker:dev
 npm run docker:down
 ```
 
+## Documentation
+
+- [AGENTS.md](AGENTS.md) — conventions, architecture, and instructions for coding agents
+- [PRD.md](PRD.md) — current product requirements, routes, features, and asset inventory
+- [DESIGN.md](DESIGN.md) — live design tokens, typography, colors, motion, and component patterns
+
 ## Photography Assets
 
-Raw high-resolution originals in `assets/` (~619 MB) and `photography/` are excluded from Git via `.gitignore` (and Docker builds via `.dockerignore`). Only the 101 optimized web-ready derivatives actually referenced by the application live in `public/images/` and are committed to the repository.
+Raw high-resolution originals in `assets/` (~619 MB) are excluded from Git via `.gitignore` (and Docker builds via `.dockerignore`). Only the 101 optimized web-ready derivatives actually referenced by the application live in `public/images/` and are committed to the repository.

@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Project Overview
 
-**Pixels & Projects** is Jenil Mistry's personal photography and software engineering portfolio built with Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS v4, GSAP, and Motion (`motion/react`).
+Jenil Mistry's personal photography and software engineering portfolio built with Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS v4, GSAP, and Motion (`motion/react`).
 
 - **Design system:** Dual light (warm cream `#F8F5EA`) / dark (obsidian `#111111`) theme via `[data-theme]`, Space Grotesk (display), Inter (body/UI), and IBM Plex Mono (metadata/code). Full spec in [DESIGN.md](DESIGN.md).
 - **Product requirements:** Current scope, routes, features, and status in [PRD.md](PRD.md).

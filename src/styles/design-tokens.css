@@ -1,0 +1,36 @@
+/* Pro Art Films–inspired design token system for Pixels & Projects.
+ * Supports light (warm cream) and dark (near-black) themes via [data-theme].
+ * Accent cards keep #111111 ink in both themes for WCAG AA/AAA contrast.
+ */
+@theme inline {
+  /* Dynamic theme-aware surfaces & text */
+  --color-cream: var(--theme-bg);
+  --color-cream-soft: var(--theme-surface);
+  --color-ink: var(--theme-ink);
+  --color-ink-soft: var(--theme-ink-soft);
+  --color-muted-grey: var(--theme-border);
+  --color-muted-text: var(--theme-muted-text);
+
+  /* Theme-invariant palette tokens (for cinema filmstrip, curtains, accent cards) */
+  --color-paper: #f8f5ea;
+  --color-obsidian: #111111;
+  --color-accent-ink: #111111;
+
+  /* Category accents (all WCAG AA/AAA with #111111 ink) */
+  --color-accent-orange: #f28c28; /* Concerts / Photography (7.69:1) */
+  --color-accent-purple: #b07ef0; /* Street / Tech (6.37:1) */
+  --color-accent-green: #8fd168; /* Birding / About (10.33:1) */
+  --color-accent-yellow: #e8c547; /* Home / Highlight (11.25:1) */
+  --color-rec: #d92d20; /* Live REC indicator dot only */
+
+  /* Fonts (bound to next/font/google CSS variables in layout.tsx) */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-body: var(--font-inter), "Inter", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Radii */
+  --radius-sharp: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}

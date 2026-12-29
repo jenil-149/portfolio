@@ -1,0 +1,45 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build output & caches
+/.next/
+/out/
+/build
+/cache/
+/.vercel/
+
+# TypeScript & diagnostics
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Raw photography directories & local backups
+/assets/
+/photography/
+*.bak
+*.orig
+
+# OS, editor & temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.pem

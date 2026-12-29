@@ -1,0 +1,77 @@
+:root,
+[data-theme="light"] {
+  --theme-bg: #f8f5ea;
+  --theme-surface: #f0ece0;
+  --theme-raised: #ffffff;
+  --theme-ink: #111111;
+  --theme-ink-soft: #262624;
+  --theme-border: #bdbdb5;
+  --theme-muted-text: #595952; /* 6.47:1 on #F8F5EA */
+  --theme-header-bg: rgba(248, 245, 234, 0.92);
+  --theme-curtain-bg: #111111;
+  --theme-curtain-ink: #f8f5ea;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --theme-bg: #111111;
+  --theme-surface: #1b1b18;
+  --theme-raised: #22221e;
+  --theme-ink: #f8f5ea;
+  --theme-ink-soft: #e2dfd3;
+  --theme-border: #3a3a34;
+  --theme-muted-text: #bdbdb5; /* 9.99:1 on #111111 */
+  --theme-header-bg: rgba(17, 17, 17, 0.92);
+  --theme-curtain-bg: #1b1b18;
+  --theme-curtain-ink: #f8f5ea;
+  color-scheme: dark;
+}
+
+:root {
+  /* Semantic aliases */
+  --color-bg: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-surface-raised: var(--theme-raised);
+  --color-ink: var(--theme-ink);
+  --color-ink-soft: var(--theme-ink-soft);
+  --color-muted: var(--theme-border);
+  --color-muted-text: var(--theme-muted-text);
+  --color-border: var(--theme-border);
+  --color-border-strong: var(--theme-ink);
+
+  --color-orange: #f28c28;
+  --color-purple: #b07ef0;
+  --color-green: #8fd168;
+  --color-yellow: #e8c547;
+  --color-rec: #d92d20;
+  --color-accent-ink: #111111;
+
+  /* Category colour mapping */
+  --cat-concerts: var(--color-orange);
+  --cat-street: var(--color-purple);
+  --cat-birding: var(--color-green);
+  --cat-highlight: var(--color-yellow);
+
+  /* Responsive typography scale (clamp) */
+  --text-hero: clamp(3.25rem, 8.2vw, 7.5rem);
+  --text-section: clamp(2.5rem, 5.4vw, 5rem);
+  --text-subheading: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-body: clamp(1rem, 1.15vw, 1.125rem);
+  --text-nav: clamp(0.75rem, 0.9vw, 0.875rem);
+  --text-meta: clamp(0.625rem, 0.78vw, 0.75rem);
+
+  /* Spacing & layout */
+  --header-height: 4rem;
+  --pad-x: clamp(1.125rem, 4.5vw, 5vw);
+  --section-py: clamp(4.5rem, 9vw, 10rem);
+  --grid-gap: clamp(1rem, 1.6vw, 1.5rem);
+  --container-max: 1600px;
+
+  /* Motion & transition system */
+  --motion-fast: 160ms;
+  --motion-base: 260ms;
+  --motion-enter: 620ms;
+  --motion-transition: 820ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.76, 0, 0.24, 1);
+}

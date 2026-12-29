@@ -11,7 +11,7 @@ Personal photography and engineering portfolio built with Next.js App Router, Re
 - **Images:** `sharp` + `next/image` (101 optimized WebP/SVG assets in `public/images/`, ~14 MB total)
 - **UI & Icons:** Radix Slot, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `@icons-pack/react-simple-icons`
 
-> **Routes:** `/` (Home), `/photography` (Street, birding, nature & carousel galleries), `/tech` (Engineering & experiments), `/about` (Profile & stack). Legacy `/projects` and `/experiments` redirect to `/tech`. API endpoints: `/api/health`, `/api/github-contributions`.
+> **Routes:** `/` (Home), `/photography` (Street, birding, nature & carousel galleries), `/tech` (Engineering & experiments), `/about` (Profile & stack). Legacy `/projects` and `/experiments` redirect to `/tech`. API endpoints: `/api/health`, `/api/github-contributions`, `/api/contact`.
 
 ## Local Development
 
@@ -41,6 +41,13 @@ Copy `.env.example` to `.env.local` and configure as needed. All profile and Git
 - `NEXT_PUBLIC_CONTACT_EMAIL` — contact email displayed in the footer
 - `GITHUB_USERNAME` — GitHub username for `/api/github-contributions`
 - `GITHUB_TOKEN` — optional server-side GitHub token (keep secret; never expose to the client)
+- `RESEND_API_KEY` — server-side Resend API key required for `POST /api/contact` (keep secret; never use `NEXT_PUBLIC_`)
+- `CONTACT_FROM_EMAIL` — verified sender address for Resend (defaults to `"Portfolio Contact <onboarding@resend.dev>"` for testing; Resend's free sandbox sender only delivers to your Resend account email until you verify a custom domain)
+- `CONTACT_TO_EMAIL` — recipient inbox for contact form submissions (defaults to `NEXT_PUBLIC_CONTACT_EMAIL` or `jenil140509@gmail.com`)
+
+### Contact Form (`POST /api/contact`)
+
+The footer contact form posts JSON (`name`, `email`, `subject`, `message`, plus hidden honeypot `website`) to `/api/contact`, which validates/sanitizes input, applies a lightweight per-IP in-memory rate limit (5 requests / 10 minutes), and forwards the email via the Resend REST API with `reply_to` set to the visitor's email. Add `RESEND_API_KEY` (and optional `CONTACT_FROM_EMAIL` / `CONTACT_TO_EMAIL`) in `.env.local`, Docker environment variables, or Vercel **Project Settings → Environment Variables**.
 
 ## Vercel Deployment
 

@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUp, ArrowUpRight, Check, Mail } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, Loader2, Mail } from "lucide-react";
 import { SiGithub, SiInstagram } from "@icons-pack/react-simple-icons";
 import { TransitionLink } from "./TransitionLink";
 import { RollingText } from "@/components/ui/rolling-text";
@@ -48,8 +48,12 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "error" | "sent">("idle");
+  const [website, setWebsite] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">(
+    "idle",
+  );
   const [feedback, setFeedback] = useState("");
+  const isSending = status === "sending";
 
   const socials = [
     {
@@ -87,8 +91,16 @@ export function Footer() {
     nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function clearError() {
+    if (status === "error") {
+      setStatus("idle");
+      setFeedback("");
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isSending) return;
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
@@ -108,24 +120,47 @@ export function Footer() {
       return;
     }
 
-    const mailSubject = encodeURIComponent(trimmedSubject);
-    const mailBody = encodeURIComponent(
-      `Name: ${trimmedName}\nEmail: ${trimmedEmail}\n\n${trimmedMessage}`,
-    );
-    const mailtoTarget = `mailto:${CONTACT_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
+    setStatus("sending");
+    setFeedback("");
 
-    window.location.href = mailtoTarget;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+          website,
+        }),
+      });
 
-    setStatus("sent");
-    setFeedback(
-      CONTACT_EMAIL
-        ? "Opening your email client with the message pre-filled."
-        : "Email draft prepared. Set NEXT_PUBLIC_CONTACT_EMAIL in .env.local to pre-fill the recipient.",
-    );
-    setName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+
+      if (!response.ok) {
+        setStatus("error");
+        setFeedback(
+          data?.error ||
+            "Could not send message right now. Please try again or email directly.",
+        );
+        return;
+      }
+
+      setStatus("sent");
+      setFeedback("Message sent. I'll get back to you soon.");
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+      setWebsite("");
+    } catch {
+      setStatus("error");
+      setFeedback("Network error. Please try again or email directly.");
+    }
   }
 
   function handleBackToTop() {
@@ -286,12 +321,31 @@ export function Footer() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className={`flex flex-col gap-3.5 border p-5 sm:p-6 md:col-span-6 ${
+              aria-busy={isSending}
+              className={`relative flex flex-col gap-3.5 border p-5 sm:p-6 md:col-span-6 ${
                 isInverse
                   ? "border-cream/20 bg-cream/[0.04]"
                   : "border-ink/20 bg-ink/[0.04]"
               }`}
             >
+              {/* Invisible honeypot field to trap automated bots */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+              >
+                <label>
+                  Website
+                  <input
+                    type="text"
+                    name="website"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </label>
+              </div>
+
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5">
                   <span
@@ -304,11 +358,18 @@ export function Footer() {
                   <input
                     ref={nameInputRef}
                     type="text"
+                    name="name"
+                    autoComplete="name"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      clearError();
+                    }}
                     placeholder="Your name"
+                    disabled={isSending}
                     required
-                    className={`w-full border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#9B72CF] focus:outline-none ${
+                    aria-invalid={status === "error" && !name.trim() ? true : undefined}
+                    className={`w-full border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#9B72CF] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                       isInverse
                         ? "border-cream/20 bg-ink text-cream placeholder:text-cream/40"
                         : "border-ink/20 bg-cream text-ink placeholder:text-ink/40"
@@ -326,11 +387,23 @@ export function Footer() {
                   </span>
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError();
+                    }}
                     placeholder="you@example.com"
+                    disabled={isSending}
                     required
-                    className={`w-full border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#9B72CF] focus:outline-none ${
+                    aria-invalid={
+                      status === "error" &&
+                      (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+                        ? true
+                        : undefined
+                    }
+                    className={`w-full border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#9B72CF] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                       isInverse
                         ? "border-cream/20 bg-ink text-cream placeholder:text-cream/40"
                         : "border-ink/20 bg-cream text-ink placeholder:text-ink/40"
@@ -349,11 +422,18 @@ export function Footer() {
                 </span>
                 <input
                   type="text"
+                  name="subject"
+                  autoComplete="off"
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    clearError();
+                  }}
                   placeholder="Project, collaboration, or hello"
+                  disabled={isSending}
                   required
-                  className={`w-full border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#F28C28] focus:outline-none ${
+                  aria-invalid={status === "error" && !subject.trim() ? true : undefined}
+                  className={`w-full border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#F28C28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                     isInverse
                       ? "border-cream/20 bg-ink text-cream placeholder:text-cream/40"
                       : "border-ink/20 bg-cream text-ink placeholder:text-ink/40"
@@ -370,12 +450,18 @@ export function Footer() {
                   Message
                 </span>
                 <textarea
+                  name="message"
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    clearError();
+                  }}
                   placeholder="Tell me about your idea..."
                   rows={3}
+                  disabled={isSending}
                   required
-                  className={`w-full resize-none border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#83A96B] focus:outline-none ${
+                  aria-invalid={status === "error" && !message.trim() ? true : undefined}
+                  className={`w-full resize-none border px-3 py-2 text-sm transition-colors duration-200 focus:border-[#83A96B] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
                     isInverse
                       ? "border-cream/20 bg-ink text-cream placeholder:text-cream/40"
                       : "border-ink/20 bg-cream text-ink placeholder:text-ink/40"
@@ -386,29 +472,49 @@ export function Footer() {
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button
                   type="submit"
-                  className={`creative-btn group inline-flex items-center gap-2 border bg-transparent px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] [--btn-accent:var(--color-green)] [--btn-accent-ink:var(--color-accent-ink)] ${
+                  disabled={isSending}
+                  className={`creative-btn group inline-flex shrink-0 items-center gap-2 border bg-transparent px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] [--btn-accent:var(--color-green)] [--btn-accent-ink:var(--color-accent-ink)] disabled:cursor-not-allowed disabled:opacity-60 ${
                     isInverse
                       ? "border-cream text-cream"
                       : "border-ink text-ink"
                   }`}
                 >
-                  <RollingText>SEND MESSAGE</RollingText>
-                  <ArrowUpRight
-                    className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  {isSending ? (
+                    <>
+                      <span>SENDING...</span>
+                      <Loader2
+                        className="size-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <RollingText>SEND MESSAGE</RollingText>
+                      <ArrowUpRight
+                        className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
                 </button>
 
-                {status !== "idle" && (
+                {status === "error" && feedback && (
+                  <p
+                    role="alert"
+                    aria-live="assertive"
+                    className="max-w-full font-mono text-[10px] leading-snug text-[#F28C28]"
+                  >
+                    {feedback}
+                  </p>
+                )}
+
+                {status === "sent" && feedback && (
                   <p
                     role="status"
-                    className={`inline-flex items-center gap-1.5 font-mono text-[10px] ${
-                      status === "error" ? "text-[#F28C28]" : "text-[#83A96B]"
-                    }`}
+                    aria-live="polite"
+                    className="inline-flex max-w-full items-center gap-1.5 font-mono text-[10px] leading-snug text-[#83A96B]"
                   >
-                    {status === "sent" && (
-                      <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                    )}
+                    <Check className="size-3.5 shrink-0" aria-hidden="true" />
                     {feedback}
                   </p>
                 )}
